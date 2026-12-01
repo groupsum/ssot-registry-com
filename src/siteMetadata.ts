@@ -1,6 +1,7 @@
 import { breadcrumbListSchema, jsonLdGraph, organizationNode, softwareSourceCodeNode, webSiteSchema } from "@mdwrk/structured-data";
 import { governancePacksData } from "./data/governancePacksData";
 import { pluginsList } from "./data/pluginsData";
+import { releaseEvidence, releaseEvidenceDate, releaseEvidenceDownload, releaseEvidencePath } from "./data/publicReleaseEvidence";
 
 export const origin = "https://ssot-registry.com";
 export const sections: Record<string, [string, string]> = {
@@ -18,6 +19,10 @@ for (const pack of Object.values(governancePacksData)) {
 }
 for (const plugin of pluginsList) {
   sections["/plugin/" + plugin.slug] = [plugin.displayName, plugin.description];
+}
+sections[releaseEvidencePath] = ["Public Release Evidence", "Download a versioned catalog of published SSOT package releases, source revisions, and PyPI artifact digests."];
+for (const release of releaseEvidence) {
+  sections[release.path] = [release.name + " " + release.version, release.summary];
 }
 
 export function metadata(path: string) {
@@ -38,6 +43,27 @@ export function metadata(path: string) {
   const pack = governancePacksData[path.slice("/governance-packs/".length)];
   if (path.startsWith("/governance-packs/") && pack) {
     nodes.push(softwareSourceCodeNode({ id: url + "#source", name, description, url, codeRepository: pack.ghRepo, version: pack.metadata.version }));
+  }
+  const release = releaseEvidence.find((entry) => entry.path === path);
+  if (release) {
+    nodes.push({
+      "@type": "CreativeWork", "@id": url + "#release", name, description, url, version: release.version,
+      identifier: release.revision, isBasedOn: [release.sourceUrl, release.publicationUrl],
+      mainEntityOfPage: { "@id": url + "#webpage" },
+    });
+  }
+  if (path === releaseEvidencePath) {
+    const catalogId = url + "#catalog";
+    const datasetId = url + "#dataset";
+    nodes.push(
+      { "@type": "DataCatalog", "@id": catalogId, name, description, url, dataset: { "@id": datasetId } },
+      {
+        "@type": "Dataset", "@id": datasetId, name, description, url, version: releaseEvidenceDate,
+        creator: { "@id": root + "#organization" }, includedInDataCatalog: { "@id": catalogId },
+        distribution: { "@type": "DataDownload", contentUrl: origin + releaseEvidenceDownload, encodingFormat: "application/json" },
+        citation: releaseEvidence.map((entry) => entry.publicationMetadataUrl),
+      },
+    );
   }
   const graph = jsonLdGraph(nodes);
   return { name, title, description, url, graph };

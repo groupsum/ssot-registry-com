@@ -21,6 +21,8 @@ import RegistryBrowser from './pages/RegistryBrowser';
 import MetadataHub from './pages/MetadataHub';
 import Plugins from './pages/Plugins';
 import PluginDetail from './pages/PluginDetail';
+import ReleaseEvidence from './pages/ReleaseEvidence';
+import { releaseEvidence, releaseEvidencePath } from './data/publicReleaseEvidence';
 
 export default function App() {
   const { pathname } = useLocation();
@@ -53,6 +55,8 @@ export default function App() {
             <Route path="/workflows" element={<Workflows />} />
             <Route path="/packages" element={<Packages />} />
             <Route path="/proof-chain" element={<ProofModel />} />
+            <Route path={releaseEvidencePath} element={<ReleaseEvidence />} />
+            {releaseEvidence.map(({ path }) => <Route key={path} path={path} element={<ReleaseEvidence />} />)}
             <Route path="/proof-model" element={<Navigate to="/proof-chain" replace />} />
             <Route path="/governance-packs" element={<GovernancePacks />} />
             <Route path="/governance-packs/:slug" element={<GovernancePackDetail />} />

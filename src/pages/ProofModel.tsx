@@ -1,4 +1,6 @@
 import { Award, ShieldCheck, FileCheck, KeyRound, CheckCircle2, ChevronRight, FileBadge } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { releaseEvidencePath } from '../data/publicReleaseEvidence';
 
 export default function ProofModel() {
   const claimTiers = [
@@ -54,6 +56,7 @@ export default function ProofModel() {
         <p className="mt-4 text-base text-zinc-500 leading-relaxed">
           Claims say what should be true. Features scope the claim. Tests produce evidence. Evidence owns the canonical proof linkage back to claims.
         </p>
+        <Link className="mt-4 inline-block underline" to={releaseEvidencePath}>Browse public release evidence</Link>
       </div>
 
       {/* Concept layout */}

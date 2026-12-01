@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
-import { origin, render, metadata } from "../dist-server/entry-server.js";
+import { origin, render, metadata, releaseEvidence, releaseEvidenceDate, releaseEvidenceDownload, releaseEvidencePath } from "../dist-server/entry-server.js";
 
 const template = await readFile("dist/index.html", "utf8");
 const root = await readFile("dist/sitemap.xml", "utf8");
@@ -14,6 +14,17 @@ for (const map of locations(root)) {
     targets.add(page.pathname);
   }
 }
+const versionedRoutes = [releaseEvidencePath, ...releaseEvidence.map((entry) => entry.path)];
+for (const route of versionedRoutes) {
+  if (targets.has(route)) throw new Error("Duplicate versioned release route " + route);
+  targets.add(route);
+}
+const releaseMap = "/sitemap-release-evidence.xml";
+await writeFile("dist" + releaseMap, '<?xml version="1.0" encoding="UTF-8"?>\n' +
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+  versionedRoutes.map((route) => "  <url><loc>" + origin + route + "</loc></url>").join("\n") + "\n</urlset>\n");
+await writeFile("dist/sitemap.xml", root.replace("</sitemapindex>",
+  "  <sitemap><loc>" + origin + releaseMap + "</loc></sitemap>\n</sitemapindex>"));
 
 const index = ["# SSOT Registry", "", "> Repository-native proof for software releases.", ""];
 const corpus = ["# SSOT Registry public website"];
@@ -54,4 +65,11 @@ await writeFile("dist/content-index.json", toJson({ origin, pages: records }));
 await writeFile("dist/semantic-index.json", toJson({ origin, pages: records.map(({ url, name, description }) => ({ url, name, description, graphId: url + "#webpage" })) }));
 const unique = [...new Map(graphs.map((node) => [node["@id"] || JSON.stringify(node), node])).values()];
 await writeFile("dist/structured-data-graph.json", toJson({ "@context": "https://schema.org", "@graph": unique }));
+await mkdir(dirname("dist" + releaseEvidenceDownload), { recursive: true });
+await writeFile("dist" + releaseEvidenceDownload, toJson({
+  name: "SSOT Registry public release evidence",
+  version: releaseEvidenceDate,
+  provenance: "Public Git tag revisions and PyPI JSON release metadata",
+  records: releaseEvidence.map((entry) => ({ ...entry, url: origin + entry.path })),
+}));
 console.log("Verified " + targets.size + " rendered public SSOT Registry routes");
