@@ -1,5 +1,4 @@
 import { Award, ShieldCheck, FileCheck, KeyRound, CheckCircle2, ChevronRight, FileBadge } from 'lucide-react';
-import { useMdwrkJsonLd } from '../components/MdwrkMarkdownRenderer';
 
 export default function ProofModel() {
   const claimTiers = [
@@ -39,13 +38,6 @@ export default function ProofModel() {
       icon: <FileBadge className="h-5 w-5 text-purple-500" />
     }
   ];
-
-  useMdwrkJsonLd({
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    "name": "The Software Assurance Proof Model",
-    "description": "Explore how SSOT links assertions directly to physical logs with 5 tiers of conformance.",
-  });
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-16">

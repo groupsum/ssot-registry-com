@@ -3,7 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { metadata } from './siteMetadata';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ScrollToTop from './components/ScrollToTop';
@@ -21,8 +23,24 @@ import Plugins from './pages/Plugins';
 import PluginDetail from './pages/PluginDetail';
 
 export default function App() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const page = metadata(pathname.replace(/\/$/, '') || '/');
+    if (!page) return;
+    document.title = page.title;
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', page.url);
+    for (const [key, value] of Object.entries({
+      description: page.description, 'og:title': page.title, 'og:description': page.description,
+      'og:url': page.url, 'twitter:title': page.title, 'twitter:description': page.description,
+    })) {
+      const attr = key.startsWith('og:') ? 'property' : 'name';
+      document.querySelector(`meta[${attr}="${key}"]`)?.setAttribute('content', value);
+    }
+    const graph = document.getElementById('ssot-page-graph');
+    if (graph) graph.textContent = JSON.stringify(page.graph);
+  }, [pathname]);
   return (
-    <Router>
+    <>
       <ScrollToTop />
       <div className="flex min-h-screen flex-col bg-white text-zinc-900">
         {/* Navigation Header */}
@@ -51,6 +69,6 @@ export default function App() {
         {/* Global Footer */}
         <Footer />
       </div>
-    </Router>
+    </>
   );
 }

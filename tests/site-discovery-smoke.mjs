@@ -48,6 +48,20 @@ const robots = readFileSync(resolve(publicDir, "robots.txt"), "utf8");
 assert.match(sitemap, /<sitemapindex/);
 assert.match(robots, /Sitemap: https:\/\/ssot-registry\.com\/sitemap\.xml/);
 
+const publicIndex = JSON.parse(readFileSync(resolve(distDir, "content-index.json"), "utf8"));
+const aggregate = JSON.parse(readFileSync(resolve(distDir, "structured-data-graph.json"), "utf8"));
+const ids = new Set(aggregate["@graph"].map((node) => node["@id"]));
+const llms = readFileSync(resolve(distDir, "llms.txt"), "utf8");
+const corpus = readFileSync(resolve(distDir, "llms-full.txt"), "utf8");
+for (const { url } of publicIndex.pages) {
+  const { pathname } = new URL(url);
+  const html = readFileSync(resolve(distDir, "." + pathname, "index.html"), "utf8");
+  assert.ok(html.includes('<link rel="canonical" href="' + url + '" />'), url);
+  assert.ok(html.includes('<meta property="og:url" content="' + url + '" />'), url);
+  assert.ok(ids.has(url + "#webpage"), url);
+  assert.ok(llms.includes("(" + url + ")") && corpus.includes("Source: " + url), url);
+}
+
 for (const artifact of requiredArtifacts.filter((name) => name.startsWith("sitemap-") && name.endsWith(".xml"))) {
   assert.match(sitemap, new RegExp(`<loc>https://ssot-registry\\.com/${artifact}</loc>`));
 }

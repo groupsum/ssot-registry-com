@@ -1,7 +1,6 @@
 import { useParams, Link } from 'react-router-dom';
 import { BookOpen, Github, Package, Copy, ArrowLeft, ShieldCheck, FileCheck, CheckCircle2, MessageSquare } from 'lucide-react';
 import { governancePacksData } from '../data/governancePacksData';
-import { useMdwrkJsonLd } from '../components/MdwrkMarkdownRenderer';
 import MdwrkMarkdownRenderer from '../components/MdwrkMarkdownRenderer';
 import { useState } from 'react';
 
@@ -10,20 +9,6 @@ export default function GovernancePackDetail() {
   const pack = slug ? governancePacksData[slug] : undefined;
   const [copiedCommand, setCopiedCommand] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'overview' | 'entities'>('overview');
-
-  useMdwrkJsonLd(pack ? {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": pack.name,
-    "description": pack.description,
-    "applicationCategory": "DeveloperApplication",
-    "softwareVersion": pack.metadata.version,
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    }
-  } : null);
 
   if (!pack) {
     return (

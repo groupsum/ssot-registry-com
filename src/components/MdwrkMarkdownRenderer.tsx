@@ -1,31 +1,8 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { atomDark } from 'react-syntax-highlighter/dist/esm/styles/prism';
-
-/**
- * useMdwrkJsonLd Hook
- * Dynamically inserts/updates the JSON-LD structured data in the document head.
- * This directly implements mdwrk's structured data emission for SEO/AEO search-engine crawls.
- */
-export function useMdwrkJsonLd(data: Record<string, any> | null | undefined) {
-  useEffect(() => {
-    if (!data) return;
-
-    // Find or create the script tag
-    let script = document.getElementById('mdwrk-jsonld-script') as HTMLScriptElement | null;
-    if (!script) {
-      script = document.createElement('script');
-      script.id = 'mdwrk-jsonld-script';
-      script.type = 'application/ld+json';
-      document.head.appendChild(script);
-    }
-
-    // Set JSON-LD content
-    script.textContent = JSON.stringify(data, null, 2);
-  }, [data]);
-}
 
 interface MdwrkMarkdownRendererProps {
   content: string;
