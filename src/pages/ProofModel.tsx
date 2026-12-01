@@ -1,5 +1,6 @@
 import { Award, ShieldCheck, FileCheck, KeyRound, CheckCircle2, ChevronRight, FileBadge } from 'lucide-react';
-import { useMdwrkJsonLd } from '../components/MdwrkMarkdownRenderer';
+import { Link } from 'react-router-dom';
+import { releaseEvidencePath } from '../data/publicReleaseEvidence';
 
 export default function ProofModel() {
   const claimTiers = [
@@ -40,13 +41,6 @@ export default function ProofModel() {
     }
   ];
 
-  useMdwrkJsonLd({
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    "name": "The Software Assurance Proof Model",
-    "description": "Explore how SSOT links assertions directly to physical logs with 5 tiers of conformance.",
-  });
-
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-16">
       {/* Header */}
@@ -62,6 +56,7 @@ export default function ProofModel() {
         <p className="mt-4 text-base text-zinc-500 leading-relaxed">
           Claims say what should be true. Features scope the claim. Tests produce evidence. Evidence owns the canonical proof linkage back to claims.
         </p>
+        <Link className="mt-4 inline-block underline" to={releaseEvidencePath}>Browse public release evidence</Link>
       </div>
 
       {/* Concept layout */}

@@ -3,7 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { metadata } from './siteMetadata';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ScrollToTop from './components/ScrollToTop';
@@ -19,10 +21,28 @@ import RegistryBrowser from './pages/RegistryBrowser';
 import MetadataHub from './pages/MetadataHub';
 import Plugins from './pages/Plugins';
 import PluginDetail from './pages/PluginDetail';
+import ReleaseEvidence from './pages/ReleaseEvidence';
+import { releaseEvidence, releaseEvidencePath } from './data/publicReleaseEvidence';
 
 export default function App() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const page = metadata(pathname.replace(/\/$/, '') || '/');
+    if (!page) return;
+    document.title = page.title;
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', page.url);
+    for (const [key, value] of Object.entries({
+      description: page.description, 'og:title': page.title, 'og:description': page.description,
+      'og:url': page.url, 'twitter:title': page.title, 'twitter:description': page.description,
+    })) {
+      const attr = key.startsWith('og:') ? 'property' : 'name';
+      document.querySelector(`meta[${attr}="${key}"]`)?.setAttribute('content', value);
+    }
+    const graph = document.getElementById('ssot-page-graph');
+    if (graph) graph.textContent = JSON.stringify(page.graph);
+  }, [pathname]);
   return (
-    <Router>
+    <>
       <ScrollToTop />
       <div className="flex min-h-screen flex-col bg-white text-zinc-900">
         {/* Navigation Header */}
@@ -35,6 +55,8 @@ export default function App() {
             <Route path="/workflows" element={<Workflows />} />
             <Route path="/packages" element={<Packages />} />
             <Route path="/proof-chain" element={<ProofModel />} />
+            <Route path={releaseEvidencePath} element={<ReleaseEvidence />} />
+            {releaseEvidence.map(({ path }) => <Route key={path} path={path} element={<ReleaseEvidence />} />)}
             <Route path="/proof-model" element={<Navigate to="/proof-chain" replace />} />
             <Route path="/governance-packs" element={<GovernancePacks />} />
             <Route path="/governance-packs/:slug" element={<GovernancePackDetail />} />
@@ -51,6 +73,6 @@ export default function App() {
         {/* Global Footer */}
         <Footer />
       </div>
-    </Router>
+    </>
   );
 }

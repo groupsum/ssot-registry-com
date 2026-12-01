@@ -1,8 +1,6 @@
 import { useState, useMemo } from 'react';
 import { Database, FileCode, Clipboard, Check } from 'lucide-react';
 import { SOT_REGISTRY_DATA } from '../data/registryData';
-import { useMdwrkJsonLd } from '../components/MdwrkMarkdownRenderer';
-import { buildJsonLdGraph, jsonLdGraph } from '@mdwrk/structured-data';
 import RegistrySidebar from '../components/RegistrySidebar';
 import RegistryItemDetail from '../components/RegistryItemDetail';
 
@@ -195,57 +193,6 @@ export default function RegistryBrowser() {
     setTimeout(() => setCopiedRaw(false), 2000);
   };
 
-  // Compute dynamic JSON-LD node for this page using the official @mdwrk/structured-data builders
-  const dynamicJsonLd = useMemo(() => {
-    const pageUrl = `https://ssot-registry.com/registry/${activeItem.id}`;
-    
-    const site = {
-      product: {
-        name: "SSOT Registry",
-        canonicalUrl: "https://ssot-registry.com",
-        description: "The Single Source of Truth Registry documentation platform"
-      }
-    };
-
-    const itemLabel = activeItem.label || activeItem.id;
-    const itemDesc = activeItem.category === 'metadata'
-      ? `Metadata details of project ${activeItem.data.projectName}`
-      : activeItem.data.context ||
-        activeItem.data.description ||
-        activeItem.data.summary ||
-        activeItem.data.statement ||
-        activeItem.data.title ||
-        `Registry entry ${activeItem.id}`;
-
-    const page = {
-      title: `${itemLabel} - .ssot/registry.json Explorer`,
-      description: String(itemDesc).substring(0, 150),
-      h1: itemLabel,
-      canonicalUrl: pageUrl,
-      breadcrumbs: [
-        { label: "Home", href: "/" },
-        { label: "Registry Browser", href: "/registry-browser" },
-        { label: activeItem.category, href: `/registry-browser?category=${activeItem.category}` },
-        { label: activeItem.id, href: `/registry-browser?id=${activeItem.id}` }
-      ],
-      faq: activeItem.category === 'adrs' ? [
-        {
-          question: `What is the context of ${activeItem.data.title}?`,
-          answer: activeItem.data.context
-        },
-        {
-          question: `What was the architectural decision for ${activeItem.data.title}?`,
-          answer: activeItem.data.decision
-        }
-      ] : []
-    };
-
-    const nodes = buildJsonLdGraph(site, page);
-    return jsonLdGraph(nodes);
-  }, [activeItem]);
-
-  // Emit dynamic JSON-LD structured data into the document head for SEO/indexing crawler validation
-  useMdwrkJsonLd(dynamicJsonLd);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-8">
