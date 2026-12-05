@@ -10,6 +10,8 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ScrollToTop from './components/ScrollToTop';
 
+import { ContactView } from "./components/ContactView";
+
 // Page Imports
 import Home from './pages/Home';
 import Workflows from './pages/Workflows';
@@ -51,6 +53,7 @@ export default function App() {
         {/* Primary Page Slots */}
         <main className="flex-grow">
           <Routes>
+            <Route path="/contact" element={<ContactView />} />
             <Route path="/" element={<Home />} />
             <Route path="/workflows" element={<Workflows />} />
             <Route path="/packages" element={<Packages />} />
