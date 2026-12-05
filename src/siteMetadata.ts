@@ -5,6 +5,7 @@ import { releaseEvidence, releaseEvidenceDate, releaseEvidenceDownload, releaseE
 
 export const origin = "https://ssot-registry.com";
 export const sections: Record<string, [string, string]> = {
+  "/contact": ["Contact Us", "Send the SSOT Registry team a message."],
   "/": ["SSOT Registry", "Keep decisions, specifications, claims, tests, evidence, boundaries, and releases in one repository-native source of truth."],
   "/workflows": ["Workflows", "Follow repository-native workflows for decisions, implementation, evidence, and releases."],
   "/packages": ["Packages", "Explore the SSOT Registry CLI and related packages."],
@@ -35,7 +36,7 @@ export function metadata(path: string) {
   const nodes = [
     organizationNode({ id: root + "#organization", name: "SSOT Registry", url: root }),
     webSiteSchema({ id: root + "#website", name: "SSOT Registry", url: root }),
-    { "@type": "WebPage", "@id": url + "#webpage", url, name: title, description, isPartOf: { "@id": root + "#website" } },
+    { "@type": path === "/contact" ? "ContactPage" : "WebPage", "@id": url + "#webpage", url, name: title, description, isPartOf: { "@id": root + "#website" } },
   ];
   if (path !== "/") {
     nodes.push(breadcrumbListSchema({ id: url + "#breadcrumbs", items: [{ label: "Home", href: root }, { label: name, href: url }] }));

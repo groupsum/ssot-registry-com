@@ -35,6 +35,7 @@ export default function Footer() {
               Technical Resources
             </h4>
             <ul className="space-y-3.5 text-sm font-medium text-zinc-600">
+              <li><Link to="/contact" className="hover:text-zinc-900 transition-colors">Contact Us</Link></li>
               <li>
                 <Link to="/workflows" className="hover:text-zinc-900 transition-colors flex items-center gap-2 group">
                   <Terminal className="h-3.5 w-3.5 text-zinc-400 group-hover:text-zinc-900 transition-colors" />

@@ -1,0 +1,14 @@
+services:
+  public-contact:
+    image: ${CONTACT_RELAY_IMAGE:?Set the reviewed contact Relay image digest}
+    restart: unless-stopped
+    environment:
+      CONTACT_SITE_DOMAIN: ssot-registry.com
+      CONTACT_SITE_FROM: ${CONTACT_SITE_FROM:-}
+      CONTACT_SITE_TO: ${CONTACT_SITE_TO:-}
+      CONTACT_SITE_RELAY_KEY: ${CONTACT_SITE_RELAY_KEY:-}
+    networks:
+      - ssot-registry-com-private
+      - contact-egress
+networks:
+  contact-egress:
